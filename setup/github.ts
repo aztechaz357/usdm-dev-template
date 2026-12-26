@@ -26,12 +26,20 @@ function gh(args: readonly string[], input?: unknown): string {
 const send = (method: string, path: string, body: unknown) =>
   gh(['api', '-X', method, path, '--input', '-'], body);
 
+function readRepository(): { has_pages: boolean } {
+  try {
+    return JSON.parse(gh(['api', `repos/${repository}`]));
+  } catch (error) {
+    throw new Error(`${repository} を読めない: ${reasonOf(error)}`);
+  }
+}
+
 function readState(): State {
   type Rule = {
     type: string;
     parameters?: { required_status_checks?: { context: string }[] };
   };
-  const { has_pages } = JSON.parse(gh(['api', `repos/${repository}`]));
+  const { has_pages } = readRepository();
   const labels: { name: string }[] = JSON.parse(
     gh(['label', 'list', '-R', repository, '--limit', '1000', '--json', 'name']),
   );
