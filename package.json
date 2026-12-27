@@ -12,7 +12,7 @@
     "fix": "biome check --write .",
     "typecheck": "tsc",
     "test": "vitest run",
-    "coverage": "vitest run --coverage"
+    "coverage": "vitest run --coverage --reporter=default --reporter=json --outputFile.json=test-results/vitest.json"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",

@@ -12,7 +12,7 @@
 | 要求グループ | 要求 | 仕様 | 状態 |
 |---|---|---|---|
 | [TITLE — 題の表示（見本）](#title) | 2 | 4 | 一部は計画（1 件の要求） |
-| [ARCH — 構造と文書](#arch) | 2 | 7 | 実装済 |
+| [ARCH — 構造と文書](#arch) | 2 | 9 | 実装済 |
 
 <a id="title"></a>
 
@@ -53,8 +53,10 @@
 | 仕様 | [SPEC-ARCH-001](specification.md#spec-arch-001) | 部品ごとに決めたもの以外の、外の部品を使わない | 制約 |
 | 仕様 | [SPEC-ARCH-002](specification.md#spec-arch-002) | 仕様・実装・テストのつながりの抜けと食い違いを見つけ、CI を失敗させる |  |
 | 仕様 | [SPEC-ARCH-003](specification.md#spec-arch-003) | 文書を 1 つのサイトにまとめる。文書どうしのリンクはサイトの中で、コードへのリンクは GitHub でつながる |  |
-| 仕様 | [SPEC-ARCH-006](specification.md#spec-arch-006) | 仕様の ID から、仕様書の説明と、マトリクスの実装・テストへ飛べる |  |
+| 仕様 | [SPEC-ARCH-006](specification.md#spec-arch-006) | 仕様の ID から、仕様書の説明と、マトリクスの実装・テストへ飛べる。テストの ID から、テスト仕様書の説明へ飛べる |  |
 | 仕様 | [SPEC-ARCH-007](specification.md#spec-arch-007) | サイトのどのページからも、すべての文書とカバレッジへ飛べる |  |
+| 仕様 | [SPEC-ARCH-008](specification.md#spec-arch-008) | 仕様とファイルの対応を、要求グループごとの表にする。列は、そのグループに関係するファイルだけにする。サイトでは、表を動かしても、見出しの行と仕様の ID の列が残る |  |
+| 仕様 | [SPEC-ARCH-009](specification.md#spec-arch-009) | サイトでは、実装のリンクから宣言の行へ飛べ、テストの ID の横に結果が出る |  |
 
 ### REQ-ARCH-02 リポジトリの設定を、いつでも同じ形に戻せること
 

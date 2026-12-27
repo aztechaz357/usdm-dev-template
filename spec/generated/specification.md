@@ -30,7 +30,9 @@
 | <a id="spec-arch-001"></a>**[SPEC-ARCH-001](traceability-matrix.md#spec-arch-001)** | 部品ごとに決めたもの以外の、外の部品を使わない | [REQ-ARCH-01](requirements-spec.md#arch) | 制約 | SA 1 | ✅ 実装済 |
 | <a id="spec-arch-002"></a>**[SPEC-ARCH-002](traceability-matrix.md#spec-arch-002)** | 仕様・実装・テストのつながりの抜けと食い違いを見つけ、CI を失敗させる | [REQ-ARCH-01](requirements-spec.md#arch) | 機能 | UT 3 | ✅ 実装済 |
 | <a id="spec-arch-003"></a>**[SPEC-ARCH-003](traceability-matrix.md#spec-arch-003)** | 文書を 1 つのサイトにまとめる。文書どうしのリンクはサイトの中で、コードへのリンクは GitHub でつながる | [REQ-ARCH-01](requirements-spec.md#arch) | 機能 | UT 1 | ✅ 実装済 |
-| <a id="spec-arch-006"></a>**[SPEC-ARCH-006](traceability-matrix.md#spec-arch-006)** | 仕様の ID から、仕様書の説明と、マトリクスの実装・テストへ飛べる | [REQ-ARCH-01](requirements-spec.md#arch) | 機能 | UT 1 | ✅ 実装済 |
+| <a id="spec-arch-006"></a>**[SPEC-ARCH-006](traceability-matrix.md#spec-arch-006)** | 仕様の ID から、仕様書の説明と、マトリクスの実装・テストへ飛べる。テストの ID から、テスト仕様書の説明へ飛べる | [REQ-ARCH-01](requirements-spec.md#arch) | 機能 | UT 1 | ✅ 実装済 |
 | <a id="spec-arch-007"></a>**[SPEC-ARCH-007](traceability-matrix.md#spec-arch-007)** | サイトのどのページからも、すべての文書とカバレッジへ飛べる | [REQ-ARCH-01](requirements-spec.md#arch) | 機能 | UT 1 | ✅ 実装済 |
+| <a id="spec-arch-008"></a>**[SPEC-ARCH-008](traceability-matrix.md#spec-arch-008)** | 仕様とファイルの対応を、要求グループごとの表にする。列は、そのグループに関係するファイルだけにする。サイトでは、表を動かしても、見出しの行と仕様の ID の列が残る | [REQ-ARCH-01](requirements-spec.md#arch) | 機能 | UT 1 | ✅ 実装済 |
+| <a id="spec-arch-009"></a>**[SPEC-ARCH-009](traceability-matrix.md#spec-arch-009)** | サイトでは、実装のリンクから宣言の行へ飛べ、テストの ID の横に結果が出る | [REQ-ARCH-01](requirements-spec.md#arch) | 機能 | UT 1 | ✅ 実装済 |
 | <a id="spec-arch-004"></a>**[SPEC-ARCH-004](traceability-matrix.md#spec-arch-004)** | ラベル・Pages・ロードマップ・main の保護のうち、足りないものだけを作る。そろっていれば何もしない | [REQ-ARCH-02](requirements-spec.md#arch) | 機能 | UT 1 | ✅ 実装済 |
 | <a id="spec-arch-005"></a>**[SPEC-ARCH-005](traceability-matrix.md#spec-arch-005)** | 指定がなければ、行うことを出すだけで、GitHub を変えない | [REQ-ARCH-02](requirements-spec.md#arch) | 機能 | UT 1 | ✅ 実装済 |
