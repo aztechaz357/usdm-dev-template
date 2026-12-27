@@ -1,11 +1,12 @@
 /** 使い方: `just trace`（`--check` なら書かずに、つながりの抜けと、古くないかだけを調べる） */
 import { execFile } from 'node:child_process';
-import { existsSync, globSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { relative, resolve } from 'node:path';
 import { promisify } from 'node:util';
 import { parse } from 'yaml';
 import { requirementsSpec, specification, testSpec, traceabilityMatrix } from './documents.ts';
 import { project } from './project.ts';
+import { find, read, readImplementations, root } from './sources.ts';
 import {
   allSpecs,
   findProblems,
@@ -15,13 +16,7 @@ import {
   type TraceData,
 } from './trace.ts';
 
-const root = resolve(import.meta.dirname, '../..');
 const toPath = (file: string) => relative(root, file).replaceAll('\\', '/');
-const read = (file: string) => readFileSync(resolve(root, file), 'utf8');
-const find = (pattern: string) =>
-  globSync(pattern, { cwd: root })
-    .map((f) => f.replaceAll('\\', '/'))
-    .sort();
 
 /** テストの道具に一覧を出させる。名前をコードから読み取るより確か。 */
 async function list(folder: string, tool: string, args: readonly string[]): Promise<string> {
@@ -89,12 +84,7 @@ async function playwrightCases(folder: string): Promise<TestCase[]> {
   });
 }
 
-const code = project.code
-  .flatMap(find)
-  .filter((file) => !file.endsWith('.test.ts'))
-  .flatMap((file) =>
-    readTags(read(file), 'trace').map(({ symbol, specs }) => ({ symbol, file, specs })),
-  );
+const code = readImplementations();
 const tests = (await Promise.all([vitestCases(), ...project.playwright.map(playwrightCases)]))
   .flat()
   .sort((a, b) => a.id.localeCompare(b.id, 'en') || a.file.localeCompare(b.file, 'en'));

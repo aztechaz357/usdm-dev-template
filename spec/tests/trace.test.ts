@@ -5,7 +5,7 @@ import {
   testSpec,
   traceabilityMatrix,
 } from '../tools/documents.ts';
-import { findProblems, readTags, type TraceData } from '../tools/trace.ts';
+import { findProblems, type Group, readTags, type TraceData } from '../tools/trace.ts';
 
 const data: TraceData = {
   groups: [
@@ -106,15 +106,43 @@ describe('UT-DOC 生成する文書の中身', () => {
   });
 
   it('テスト仕様書に、中のテストの名前を並べる', () => {
-    expect(lineOf(testSpec(data), '| UT-A |')).toContain('**計算**<br>・… を足す<br>・引く');
+    expect(lineOf(testSpec(data), 'UT-A |')).toContain('**計算**<br>・… を足す<br>・引く');
     expect(lineOf(testSpec(data), '| `UT-` |')).toContain('| 2 |');
   });
+});
 
-  it('マトリクスの、仕様とモジュールの交わる所に数を書く', () => {
+// @verifies SPEC-ARCH-008
+describe('UT-MATRIX 仕様とファイルの表', () => {
+  const A = '[a.ts](../../packages/core/src/a.ts)';
+
+  it('仕様とファイルの交わる所に数を書く', () => {
     const lines = traceabilityMatrix(data).split('\n');
-    expect(lines).toContain('| 仕様 | core | UT | SA |');
-    expect(lines).toContain('| [SPEC-X-001](#spec-x-001) | ●2 | ○1 |  |');
-    expect(lines).toContain('| [SPEC-X-002](#spec-x-002) |  |  | ○1 |');
+    expect(lines).toContain(`| 仕様 | ${A} | UT | SA |`);
+    expect(lines).toContain('| [SPEC-X-001](#spec-x-001) | ● | 1 |  |');
+    expect(lines).toContain('| [SPEC-X-002](#spec-x-002) |  |  | 1 |');
+  });
+
+  it('ほかのグループのファイルを、列に出さない', () => {
+    const [x] = data.groups;
+    if (!x) throw new Error('例がない');
+    const specs = [{ id: 'SPEC-Y-001', text: '別のこと' }];
+    const y: Group = {
+      group: 'Y',
+      title: '別の例',
+      summary: '別',
+      requirements: [{ id: 'REQ-Y-01', text: '別', reason: '別', status: 'implemented', specs }],
+    };
+    const code = [...data.code, { symbol: 'c', file: 'src/ui/c.ts', specs: ['SPEC-Y-001'] }];
+    const lines = traceabilityMatrix({ ...data, groups: [x, y], code }).split('\n');
+    expect(lines).toContain(`| 仕様 | ${A} | UT | SA |`);
+    expect(lines).toContain('| 仕様 | [c.ts](../../src/ui/c.ts) | UT | SA |');
+  });
+
+  it('同じ名前のファイルは、場所まで書く', () => {
+    const code = [...data.code, { symbol: 'c', file: 'src/ui/a.ts', specs: ['SPEC-X-001'] }];
+    expect(traceabilityMatrix({ ...data, code })).toContain(
+      '| 仕様 | [packages/core/src/a.ts](../../packages/core/src/a.ts) | [src/ui/a.ts](../../src/ui/a.ts) |',
+    );
   });
 });
 
@@ -132,5 +160,15 @@ describe('UT-SPECLINK 仕様の ID のリンク', () => {
     expect(traceabilityMatrix(data)).toContain(
       `${anchor}**[SPEC-X-001](specification.md#spec-x-001)**`,
     );
+  });
+
+  it('マトリクスのテストの ID から、テスト仕様書の行へ飛ぶ', () => {
+    expect(traceabilityMatrix(data)).toContain('[UT-A](test-spec.md#ut-a)');
+    expect(testSpec(data)).toContain('| <a id="ut-a"></a>UT-A |');
+  });
+
+  it('1 つの ID を分け合うテストでは、飛び先を 1 つだけにする', () => {
+    const document = testSpec({ ...data, tests: [a, { ...a, title: '続き' }, b] });
+    expect(document.split('<a id="ut-a">')).toHaveLength(2);
   });
 });

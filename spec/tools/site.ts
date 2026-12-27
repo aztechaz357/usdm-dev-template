@@ -1,11 +1,11 @@
 /** 使い方: `just site`。文書とカバレッジを、`dist-site` に 1 つのサイトとしてまとめる。 */
-import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { cpSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import mermaid from 'mermaid';
-import { escapeHtml, layout, type Page, renderPage } from './pages.ts';
+import { escapeHtml, type Facts, layout, type Page, readResults, renderPage } from './pages.ts';
 import { project, REPOSITORY } from './project.ts';
+import { read, readImplementations, root } from './sources.ts';
 
-const root = resolve(import.meta.dirname, '../..');
 const out = join(root, 'dist-site');
 
 const pages: readonly Page[] = [
@@ -65,7 +65,6 @@ const pages: readonly Page[] = [
   },
 ];
 
-const read = (file: string) => readFileSync(join(root, file), 'utf8');
 const write = (file: string, content: string) => writeFileSync(join(out, file), content);
 
 type Ratio = { readonly pct: number };
@@ -78,11 +77,16 @@ mkdirSync(out);
 cpSync(join(root, 'coverage'), join(out, 'coverage'), { recursive: true });
 cpSync(join(root, 'site/style.css'), join(out, 'style.css'));
 
+const facts: Facts = {
+  lines: new Map(readImplementations().map((c) => [`${c.file} ${c.symbol}`, c.line])),
+  results: readResults(JSON.parse(read('test-results/vitest.json'))),
+};
+
 let count = 0;
 /** 1 つのページに並べるので、図ごとに ID を変える */
 const draw = async (source: string) => (await mermaid.render(`diagram-${++count}`, source)).svg;
 for (const page of pages) {
-  write(page.path, await renderPage(read(page.source), page, pages, draw));
+  write(page.path, await renderPage(read(page.source), page, pages, draw, facts));
 }
 
 const entry = (href: string, title: string, summary: string) =>
