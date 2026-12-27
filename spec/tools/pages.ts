@@ -36,6 +36,7 @@ const contentsOf = (headings: readonly Heading[]) =>
         )
         .join('')}</nav></details>`;
 
+// @trace SPEC-ARCH-007
 export function layout(
   title: string,
   body: string,
@@ -43,7 +44,11 @@ export function layout(
   path: string,
   headings: readonly Heading[] = [],
 ): string {
-  const links = [{ path: 'index.html', title: project.name }, ...pages].map(
+  const links = [
+    { path: 'index.html', title: project.name },
+    ...pages,
+    { path: 'coverage/index.html', title: 'カバレッジ' },
+  ].map(
     (p) =>
       `<a href="${p.path}"${p.path === path ? ' aria-current="page"' : ''}>${escapeHtml(p.title)}</a>`,
   );

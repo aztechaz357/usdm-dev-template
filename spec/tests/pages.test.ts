@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type Page, renderPage, siteLink } from '../tools/pages.ts';
+import { layout, type Page, renderPage, siteLink } from '../tools/pages.ts';
 import { REPOSITORY } from '../tools/project.ts';
 
 const page = (source: string, path: string): Page => ({ source, path, title: path, summary: '' });
@@ -34,5 +34,15 @@ describe('UT-PAGE サイトのページ', () => {
     expect(html).toContain('<div class="diagram"><svg>flowchart</svg></div>');
     expect(html).toContain('<div class="table"><table>');
     expect(html).toContain('<a href="a.html" aria-current="page">');
+  });
+});
+
+// @verifies SPEC-ARCH-007
+describe('UT-NAV サイトの上の欄', () => {
+  it('すべての文書とカバレッジへのリンクを並べる', () => {
+    const html = layout('題', '', pages, 'a.html');
+    expect(html).toContain('<a href="a.html" aria-current="page">');
+    expect(html).toContain('<a href="glossary.html">');
+    expect(html).toContain('<a href="coverage/index.html">カバレッジ</a>');
   });
 });

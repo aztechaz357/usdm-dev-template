@@ -53,6 +53,14 @@ const anchorOf = (g: Group) => g.group.toLowerCase();
 const titleOf = (g: Group) => `${g.group} — ${g.title}`;
 const requirementLink = (id: string, g: Group) => `[${id}](requirements-spec.md#${anchorOf(g)})`;
 
+// @trace SPEC-ARCH-006
+/** 仕様書の、その仕様の行（説明）へのリンク。 */
+const toSpecification = (id: string) => `[${id}](specification.md#${id.toLowerCase()})`;
+/** マトリクスの、その仕様の行（実装とテスト）へのリンク。 */
+const toMatrix = (id: string) => `[${id}](traceability-matrix.md#${id.toLowerCase()})`;
+/** リンクの飛び先の行に付ける印。 */
+const specAnchor = (id: string) => `<a id="${id.toLowerCase()}"></a>`;
+
 export function requirementsSpec({ groups }: TraceData): string {
   return [
     ...head('要求仕様書（USDM）'),
@@ -92,7 +100,12 @@ export function requirementsSpec({ groups }: TraceData): string {
             ['**要求**', `**${r.id}**`, `**${r.text}**`, statusOf(r)],
             ['理由', '', r.reason, ''],
             ...(r.description ? [['説明', '', r.description, '']] : []),
-            ...(r.specs ?? []).map((s) => ['仕様', s.id, textOf(s, g), s.kind ? '制約' : '']),
+            ...(r.specs ?? []).map((s) => [
+              '仕様',
+              toSpecification(s.id),
+              textOf(s, g),
+              s.kind ? '制約' : '',
+            ]),
           ],
         ),
       ]),
@@ -119,6 +132,7 @@ export function specification({ groups, tests }: TraceData): string {
     ...head('仕様書'),
     `${REQUIREMENTS}の仕様を 1 件ずつ取り出し、上位の要求・種別・検証の方法をまとめる。`,
     '',
+    '- **仕様の ID** から、マトリクスのその行（実装とテスト）へ飛べる',
     '- **種別**: 「機能」は、実装とテストの両方が必要。「制約」は構造や性質の決まりで、テストだけが必要',
     `- **検証**: 確かめているテストの ID の数。レベルの意味は${TEST_DESIGN}にある`,
     '',
@@ -143,7 +157,7 @@ export function specification({ groups, tests }: TraceData): string {
       ...table(
         ['仕様', '内容', '上位の要求', '種別', '検証', '状態'],
         allSpecs([g]).map(({ spec, requirement, parentId }) => [
-          `**${spec.id}**`,
+          `${specAnchor(spec.id)}**${toMatrix(spec.id)}**`,
           textOf(spec, g),
           requirementLink(parentId, g),
           kindOf(spec),
@@ -191,7 +205,7 @@ export function testSpec({ tests }: TraceData): string {
               `**${plain(t.title)}**`,
               ...unique((t.details ?? []).map(nameOf)).map((d) => `・${plain(d)}`),
             ].join('<br>'),
-          t.specs.map((id) => `[${id}](traceability-matrix.md#${id.toLowerCase()})`).join('<br>'),
+          t.specs.map(toMatrix).join('<br>'),
           linkTo(t.file.split('/').at(-1) ?? '', t.file),
         ]),
       ),
@@ -255,7 +269,7 @@ export function traceabilityMatrix({ groups, tests, code }: TraceData): string {
           .filter((p) => p.group === g)
           .map(({ spec, requirement, parentId }) => [
             requirementLink(parentId, g),
-            `<a id="${spec.id.toLowerCase()}"></a>**${spec.id}** ${textOf(spec, g)}`,
+            `${specAnchor(spec.id)}**${toSpecification(spec.id)}** ${textOf(spec, g)}`,
             implementing(spec.id)
               .map((c) => linkTo(c.symbol, c.file))
               .join('<br>') || '—',
