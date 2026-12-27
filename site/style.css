@@ -90,6 +90,11 @@ td a {
   white-space: nowrap;
 }
 
+/* リンクで飛んできた行を目立たせる */
+tr:has(:target) {
+  background: #fbeef6;
+}
+
 code {
   padding: 1px 4px;
   border-radius: 3px;
