@@ -178,7 +178,8 @@ export function specification({ groups, tests }: TraceData): string {
 export const nameOf = (detail: string) =>
   /^%\w$/.test(detail) ? '値を変えて繰り返す確認' : detail.replaceAll(/%\w/g, '…');
 
-export function testSpec({ tests }: TraceData): string {
+/** テスト仕様書。名前を `test` で始めると、テストの中で呼んだ所が Vitest の一覧に載ってしまう。 */
+export function casesSpec({ tests }: TraceData): string {
   const of = (level: string) => tests.filter((t) => levelOf(t.id) === level);
   const total = (list: readonly TestCase[]) =>
     list.reduce((n, t) => n + (t.details ? unique(t.details.map(nameOf)).length : 1), 0);
